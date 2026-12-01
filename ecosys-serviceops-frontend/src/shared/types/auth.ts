@@ -1,4 +1,4 @@
-export type TenantRole = 'admin' | 'manager' | 'dispatcher' | 'technician' | 'materials_controller' | 'finance' | 'viewer'
+export type TenantRole = 'admin' | 'manager' | 'dispatcher' | 'technician' | 'materials_controller' | 'security_officer' | 'security_supervisor' | 'finance' | 'viewer'
 /**
  * Ecosys staff. super_admin runs the platform; the others match the server's platform roles:
  * finance (PlatformFinance, FinanceAdmin) bills, support (Support, SupportAdmin) and auditor

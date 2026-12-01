@@ -139,5 +139,7 @@ export function roleLabel(role: string): string {
   const normalized = role.toLowerCase()
   if (normalized === 'finance') return 'Finance'
   if (normalized === 'materialscontroller') return 'Materials Controller'
+  if (normalized === 'securityofficer') return 'Security Officer'
+  if (normalized === 'securitysupervisor') return 'Security Supervisor'
   return role.charAt(0).toUpperCase() + role.slice(1)
 }

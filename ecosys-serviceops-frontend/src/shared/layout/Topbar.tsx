@@ -11,7 +11,8 @@ import { NotificationBell } from '../../features/notifications/NotificationBell'
 /** Shown under the user's name when they have no job title. */
 const roleNames: Partial<Record<AppRole, string>> = {
   admin: 'Admin', manager: 'Manager', dispatcher: 'Dispatcher', technician: 'Technician',
-  materials_controller: 'Materials Controller', finance: 'Finance', viewer: 'Viewer',
+  materials_controller: 'Materials Controller', security_officer: 'Security Officer', security_supervisor: 'Security Supervisor',
+  finance: 'Finance', viewer: 'Viewer',
 }
 
 export function Topbar() {

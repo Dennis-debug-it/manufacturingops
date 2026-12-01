@@ -9,6 +9,8 @@ const roleOrientation: Record<string, string> = {
   dispatcher: 'As a Dispatcher, you\'ll coordinate work order assignments and keep the field team moving.',
   technician: 'As a Technician, use the Work Orders tab to see your jobs, complete checklists, capture evidence, and get signatures.',
   materials_controller: 'As the Materials Controller, you look after the stores: keep stock levels right, issue parts and materials to jobs and vans, receive purchase orders and move stock between locations — all under Inventory.',
+  security_officer: 'As a Security Officer, you work the gate desk under Visitors (check people and vehicles in and out) and walk your patrols under Patrol: scan each checkpoint, report incidents, use the panic button and hand over your shift.',
+  security_supervisor: 'As the Security Supervisor, you run site security: set up checkpoints, routes and schedules under Security, watch the patrol board, approve visits and manage incidents and reports.',
   finance: 'As Finance, you\'ll manage invoices, quotes, and receivables from the Finance module.',
   viewer: 'As a Viewer, you have read-only access across the workspace.',
 }

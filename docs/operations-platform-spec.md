@@ -404,8 +404,11 @@ workspace, including scans and gate check-outs made with the network off).
 Built differently from this spec:
 
 - Roles: two permissions per module (`visitors.gate` / `visitors.manage`, `security.patrol` /
-  `security.manage`), granted to people or permission groups, instead of new Security Officer and
-  Security Supervisor roles. Managers get all four by default.
+  `security.manage`), granted to people or permission groups. The *Security Officer* role
+  (`SecurityOfficer`, a field seat) gets `visitors.gate` and `security.patrol` by default; the
+  *Security Supervisor* role (`SecuritySupervisor`, an office seat) and managers get all four. Both
+  roles appear in Users and access and on the Roles page, and the demo workspace has a login for
+  each (`guard`, `security`) with every Factory Operations add-on switched on.
 - Add-ons: stored on the licence as a list (`OperationsAddOns`); the WhatsApp add-on was left as it is.
 - No standalone Security edition yet: the add-ons are taken with a Maintenance edition.
 - Badge scanning offline identifies the person and queues check-outs; check-in still needs a signal,

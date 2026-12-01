@@ -26,6 +26,9 @@ describe('tenant navigation', () => {
     // Nine: the Wood fuel item is there for the yard clerk, and shows only with the add-on and its permission.
     expect(forRole('materials_controller').length).toBeLessThanOrEqual(9)
     expect(forRole('finance').length).toBeLessThanOrEqual(6)
+    // Security staff: the three Site security screens, their time and leave, and help.
+    expect(forRole('security_officer').map((item) => item.to)).toEqual(['/visitors', '/patrol', '/security', '/my-time', '/help'])
+    expect(forRole('security_supervisor').map((item) => item.to)).toEqual(['/visitors', '/patrol', '/security', '/my-time', '/help'])
     // Even the admin sees sections, not one long list.
     const adminGroups = new Set(forRole('admin').map((item) => item.group))
     expect(adminGroups.size).toBe(navGroups.length)

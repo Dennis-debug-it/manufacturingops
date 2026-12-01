@@ -76,7 +76,7 @@ export function BottomNav() {
 
   const allItems = (user?.role === 'technician'
     ? technicianNav
-    : tenantNavItems.filter((item) => item.roles.includes(user?.role ?? 'viewer') && hasPermission(user, item.permission ?? 'dashboard.view')))
+    : tenantNavItems.filter((item) => item.roles.includes(user?.role ?? 'viewer') && (!item.permission || hasPermission(user, item.permission))))
       .filter((item) => canAccessPath(item.to))
 
   if (allItems.length === 0) {

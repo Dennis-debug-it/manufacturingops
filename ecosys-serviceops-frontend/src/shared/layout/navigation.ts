@@ -18,6 +18,7 @@ export type NavGroup = (typeof navGroups)[number]
 
 const office: AppRole[] = ['admin', 'manager', 'dispatcher', 'viewer']
 const floor: AppRole[] = [...office, 'technician']
+const security: AppRole[] = ['security_officer', 'security_supervisor']
 
 /**
  * The tenant sidebar: factory maintenance first, grouped so a person sees a handful of sections
@@ -35,10 +36,11 @@ export const tenantNavItems: NavItem[] = [
 
   // Factory Operations add-ons. Visitors: any staff member hosts; gate staff get the desk. Stores and
   // finance users can still open /visitors to host, but it is kept out of their short sidebars.
-  { group: 'Site security', label: 'Visitors', to: '/visitors', roles: floor, icon: DoorOpen },
+  { group: 'Site security', label: 'Visitors', to: '/visitors', roles: [...floor, ...security], icon: DoorOpen },
   // Security Patrol add-on: guards walk patrols; supervisors watch the board and set up checkpoints.
-  { group: 'Site security', label: 'Patrol', to: '/patrol', roles: office, permission: 'security.patrol', icon: Footprints },
-  { group: 'Site security', label: 'Security', to: '/security', roles: office, permission: 'security.manage', icon: Shield },
+  // Security Officers and Supervisors hold these by default, managers too; office staff can be granted them.
+  { group: 'Site security', label: 'Patrol', to: '/patrol', roles: [...office, ...security], permission: 'security.patrol', icon: Footprints },
+  { group: 'Site security', label: 'Security', to: '/security', roles: [...office, ...security], permission: 'security.manage', icon: Shield },
 
   { group: 'Planning', label: 'Planned maintenance', to: '/maintenance/pm', roles: office, permission: 'work-orders.view', icon: Gauge },
   { group: 'Planning', label: 'Weekly window', to: '/maintenance/windows', roles: floor, permission: 'work-orders.view', icon: CalendarRange },
@@ -67,11 +69,11 @@ export const tenantNavItems: NavItem[] = [
 
   { group: 'Team and admin', label: 'Maintenance team', to: '/maintenance/people', roles: office, permission: 'work-orders.view', icon: UserCog },
   // Self-service clock in/out, leave and timesheet.
-  { group: 'Team and admin', label: 'My time and leave', to: '/my-time', roles: ['manager', 'dispatcher', 'technician', 'materials_controller'], icon: CalendarClock },
+  { group: 'Team and admin', label: 'My time and leave', to: '/my-time', roles: ['manager', 'dispatcher', 'technician', 'materials_controller', ...security], icon: CalendarClock },
   ...(WHATSAPP_ENABLED ? [{ group: 'Team and admin' as NavGroup, label: 'WhatsApp', to: '/whatsapp', roles: office, permission: 'whatsapp.view', icon: MessageCircle }] : []),
   { group: 'Team and admin', label: 'Users and access', to: '/team', roles: ['admin'], permission: 'team.view', icon: Users },
   { group: 'Team and admin', label: 'Settings', to: '/settings', roles: ['admin'], permission: 'settings.view', icon: Settings2 },
-  { group: 'Team and admin', label: 'Help', to: '/help', roles: ['admin', 'manager', 'dispatcher', 'technician', 'materials_controller', 'finance', 'viewer'], icon: LifeBuoy },
+  { group: 'Team and admin', label: 'Help', to: '/help', roles: ['admin', 'manager', 'dispatcher', 'technician', 'materials_controller', 'finance', 'viewer', ...security], icon: LifeBuoy },
 ]
 
 /**

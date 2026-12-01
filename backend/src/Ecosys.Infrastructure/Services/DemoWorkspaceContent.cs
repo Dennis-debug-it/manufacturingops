@@ -155,7 +155,7 @@ internal sealed partial class DemoWorkspaceService
                     HasEmail = false,
                     Role = login.Role,
                     JobTitle = login.JobTitle,
-                    Department = "Maintenance",
+                    Department = login.Role is AppRoles.SecurityOfficer or AppRoles.SecuritySupervisor ? "Security" : "Maintenance",
                     IsActive = true,
                     HasAllBranchAccess = true,
                     MustChangePassword = false,

@@ -161,6 +161,40 @@ public sealed class PatrolTests
         Assert.DoesNotContain(site.Gate.UserId, sent.UserIds);
     }
 
+    [Fact]
+    public async Task SecuritySupervisors_ByRoleOrByPermissionGroup_AreAlertedToIncidents()
+    {
+        await using var db = FactoryTestSupport.CreateDbContext();
+        var (site, route, points) = await RouteAsync(db);
+        var byRole = FactoryTestSupport.NewUser(site.TenantId, "chief@kericho.test", AppRoles.SecuritySupervisor);
+        var byGroup = FactoryTestSupport.NewUser(site.TenantId, "shiftlead@kericho.test", AppRoles.Technician);
+        var inactiveGroup = FactoryTestSupport.NewUser(site.TenantId, "old@kericho.test", AppRoles.Technician);
+        var officer = FactoryTestSupport.NewUser(site.TenantId, "guard@kericho.test", AppRoles.SecurityOfficer);
+        var leads = new PermissionGroup { TenantId = site.TenantId, Name = "Shift leads" };
+        leads.Capabilities.Add(new GroupCapability { TenantId = site.TenantId, Capability = PermissionNames.SecurityManage });
+        var retired = new PermissionGroup { TenantId = site.TenantId, Name = "Retired", IsActive = false };
+        retired.Capabilities.Add(new GroupCapability { TenantId = site.TenantId, Capability = PermissionNames.SecurityManage });
+        db.AddRange(byRole, byGroup, inactiveGroup, officer, leads, retired);
+        db.AddRange(
+            new UserPermissionGroup { TenantId = site.TenantId, UserId = byGroup.Id, PermissionGroupId = leads.Id },
+            new UserPermissionGroup { TenantId = site.TenantId, UserId = inactiveGroup.Id, PermissionGroupId = retired.Id });
+        await db.SaveChangesAsync();
+        var dispatcher = new RecordingDispatcher();
+        var patrol = new PatrolService(db, dispatcher);
+        await DueRunAsync(db, site, route);
+
+        await patrol.ScanAsync(site.TenantId, Scan(points[1], DateTime.UtcNow, near: true) with
+        {
+            Answers = [new ScanAnswer("Padlock intact?", false)],
+        }, Guard(site));
+
+        var sent = Assert.Single(dispatcher.Requests);
+        Assert.Contains(byRole.Id, sent.UserIds);
+        Assert.Contains(byGroup.Id, sent.UserIds);
+        Assert.DoesNotContain(inactiveGroup.Id, sent.UserIds);
+        Assert.DoesNotContain(officer.Id, sent.UserIds);
+    }
+
     // ------------------------------------------------------------------ closing
 
     [Fact]

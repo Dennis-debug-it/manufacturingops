@@ -93,6 +93,8 @@ const usersAccess: Guide = {
         'Dispatcher — work orders and maintenance.',
         'Technician — the mobile technician app: their jobs, time & leave, guides.',
         'Materials Controller — stores and logistics: stock, issuing parts, purchase orders, suppliers and transfers. Starts on Inventory.',
+        'Security Officer — the gate desk (visitors and vehicles in and out) and the patrol app: checkpoint scans, incidents, panic button and shift handover. Starts on Patrol. Needs the Visitor Management or Security Patrol add-on.',
+        'Security Supervisor — runs site security: checkpoints, routes and schedules, the patrol board, visit approvals and overrides, incidents and security reports. Starts on Security.',
         'Finance — exchange rates, approvals and maintenance costs. Starts on Finance.',
         'Viewer — read-only access to operations and maintenance.',
       ],

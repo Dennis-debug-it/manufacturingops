@@ -70,6 +70,10 @@ const rolePermissions: Record<AppRole, string[]> = {
     'inventory.consume',
     'maintenance.view',
   ],
+  // Security staff. The gate desk, patrols and the security board are gated by the visitors.* and
+  // security.* capabilities the server sends (capabilityActions below), not by this map.
+  security_officer: [],
+  security_supervisor: [],
   finance: [
     'dashboard.view',
     'assets.view',

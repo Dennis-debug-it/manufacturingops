@@ -46,6 +46,8 @@ public sealed class RoleBoundaryTests
     [InlineData("Dispatcher")]
     [InlineData("Technician")]
     [InlineData("MaterialsController")]
+    [InlineData("SecurityOfficer")]
+    [InlineData("SecuritySupervisor")]
     [InlineData("finance")]
     [InlineData("Viewer")]
     [InlineData("User")]

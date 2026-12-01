@@ -35,6 +35,17 @@ describe('canOpenPath', () => {
   })
 
 
+  it('gives security staff their screens from the capabilities the server grants', () => {
+    const officer = { ...user('security_officer', { canViewWorkOrders: true }), capabilities: ['visitors.gate', 'security.patrol'] } as AuthUser
+    const supervisor = { ...user('security_supervisor', { canViewWorkOrders: true }), capabilities: ['visitors.gate', 'visitors.manage', 'security.patrol', 'security.manage'] } as AuthUser
+    expect(canOpenPath(officer, '/patrol')).toBe(true)
+    expect(canOpenPath(officer, '/visitors')).toBe(true)
+    expect(canOpenPath(officer, '/security')).toBe(false)
+    expect(canOpenPath(officer, '/inventory')).toBe(false)
+    expect(canOpenPath(supervisor, '/security')).toBe(true)
+    expect(canOpenPath(supervisor, '/team/users')).toBe(false)
+  })
+
   it('matches whole path segments only', () => {
     expect(canOpenPath(dispatcher, '/financed-thing')).toBe(true)
   })

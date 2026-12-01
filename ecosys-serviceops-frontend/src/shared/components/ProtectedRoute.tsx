@@ -44,6 +44,13 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     // The stores' home is Stores and spares, not the maintenance dashboard.
     if (location.pathname === '/dashboard' && user.role === 'materials_controller' && entitlements.canAccessPath('/maintenance/stores') && canOpenPath(user, '/maintenance/stores'))
       return <Navigate to="/maintenance/stores" replace />
+    // Security staff start on their own screens: the supervisor on the security board, the officer on
+    // the patrol app, either on the gate desk when the workspace has Visitor Management only.
+    if (location.pathname === '/dashboard' && (user.role === 'security_officer' || user.role === 'security_supervisor')) {
+      const homes = user.role === 'security_supervisor' ? ['/security', '/patrol', '/visitors'] : ['/patrol', '/visitors']
+      const home = homes.find((path) => entitlements.canAccessPath(path) && canOpenPath(user, path))
+      if (home) return <Navigate to={home} replace />
+    }
     // Finance starts on maintenance costs (falling back to exchange rates on a plan without maintenance).
     if (location.pathname === '/dashboard' && user.role === 'finance')
       if (entitlements.canAccessPath('/maintenance/costs') && canOpenPath(user, '/maintenance/costs')) return <Navigate to="/maintenance/costs" replace />

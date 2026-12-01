@@ -5,6 +5,7 @@ using System.Text.Json;
 using Ecosys.Domain.Entities;
 using Ecosys.Infrastructure.Data;
 using Ecosys.Infrastructure.Services;
+using Ecosys.Shared.Auth;
 using Ecosys.Shared.Options;
 using Ecosys.Tests.Factory;
 using Microsoft.AspNetCore.Hosting;
@@ -63,6 +64,33 @@ public sealed class DemoWorkspaceTests
                 var response = await demo.GetAsync(path);
                 Assert.True(response.StatusCode == HttpStatusCode.OK, $"{path} returned {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
             }
+
+            // The demo has the Factory Operations add-ons and a login for each security role, and their screens load.
+            using (var guard = app.CreateClient())
+            {
+                await SignInAsync(guard, "guard", first.Password, DemoWorkspace.Slug);
+                foreach (var path in new[] { "/api/security/guard", "/api/security/handovers", "/api/visitors/on-site", "/api/visitors/gate-index" })
+                {
+                    var response = await guard.GetAsync(path);
+                    Assert.True(response.StatusCode == HttpStatusCode.OK, $"guard: {path} returned {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
+                }
+                Assert.Equal(HttpStatusCode.Forbidden, (await guard.GetAsync("/api/security/checkpoints")).StatusCode);
+            }
+            using (var chief = app.CreateClient())
+            {
+                await SignInAsync(chief, "security", first.Password, DemoWorkspace.Slug);
+                foreach (var path in new[] { "/api/security/board", "/api/security/checkpoints", "/api/security/routes", "/api/security/incidents", "/api/visitors/board" })
+                {
+                    var response = await chief.GetAsync(path);
+                    Assert.True(response.StatusCode == HttpStatusCode.OK, $"security: {path} returned {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
+                }
+            }
+
+            // Opening it as a security login hands the app the capabilities its screens are gated by.
+            var openedGuard = await PostAsync<JsonElement>(platform, "/api/platform/demo-workspace/open", new { username = "guard" });
+            var guardCapabilities = openedGuard.GetProperty("user").GetProperty("capabilities").EnumerateArray().Select(x => x.GetString()).ToList();
+            Assert.Contains(PermissionNames.SecurityPatrol, guardCapabilities);
+            Assert.Contains(PermissionNames.VisitorsGate, guardCapabilities);
 
             // Opening it from the platform as the technician needs no password.
             var opened = await PostAsync<JsonElement>(platform, "/api/platform/demo-workspace/open", new { username = "technician" });

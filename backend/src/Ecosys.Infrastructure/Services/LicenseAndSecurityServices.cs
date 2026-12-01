@@ -164,7 +164,7 @@ public static class SeatRules
 }
 
 /// <summary>
-/// Which seat a workspace role takes. Technicians take a field seat; Viewers (and the legacy User role)
+/// Which seat a workspace role takes. Technicians and Security Officers take a field seat; Viewers (and the legacy User role)
 /// are free; every other workspace role takes an office seat. Client-portal contacts are not users.
 /// </summary>
 public static class SeatTypes
@@ -174,7 +174,8 @@ public static class SeatTypes
     public const string Free = "Free";
 
     public static string For(string? role) =>
-        string.Equals(role, AppRoles.Technician, StringComparison.OrdinalIgnoreCase) ? Field
+        string.Equals(role, AppRoles.Technician, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(role, AppRoles.SecurityOfficer, StringComparison.OrdinalIgnoreCase) ? Field
         : string.Equals(role, AppRoles.Viewer, StringComparison.OrdinalIgnoreCase) || string.Equals(role, AppRoles.User, StringComparison.OrdinalIgnoreCase) ? Free
         : Office;
 }
