@@ -161,6 +161,40 @@ public sealed class PatrolTests
         Assert.DoesNotContain(site.Gate.UserId, sent.UserIds);
     }
 
+    [Fact]
+    public async Task SecuritySupervisors_ByRoleOrByPermissionGroup_AreAlertedToIncidents()
+    {
+        await using var db = FactoryTestSupport.CreateDbContext();
+        var (site, route, points) = await RouteAsync(db);
+        var byRole = FactoryTestSupport.NewUser(site.TenantId, "chief@kericho.test", AppRoles.SecuritySupervisor);
+        var byGroup = FactoryTestSupport.NewUser(site.TenantId, "shiftlead@kericho.test", AppRoles.Technician);
+        var inactiveGroup = FactoryTestSupport.NewUser(site.TenantId, "old@kericho.test", AppRoles.Technician);
+        var officer = FactoryTestSupport.NewUser(site.TenantId, "guard@kericho.test", AppRoles.SecurityOfficer);
+        var leads = new PermissionGroup { TenantId = site.TenantId, Name = "Shift leads" };
+        leads.Capabilities.Add(new GroupCapability { TenantId = site.TenantId, Capability = PermissionNames.SecurityManage });
+        var retired = new PermissionGroup { TenantId = site.TenantId, Name = "Retired", IsActive = false };
+        retired.Capabilities.Add(new GroupCapability { TenantId = site.TenantId, Capability = PermissionNames.SecurityManage });
+        db.AddRange(byRole, byGroup, inactiveGroup, officer, leads, retired);
+        db.AddRange(
+            new UserPermissionGroup { TenantId = site.TenantId, UserId = byGroup.Id, PermissionGroupId = leads.Id },
+            new UserPermissionGroup { TenantId = site.TenantId, UserId = inactiveGroup.Id, PermissionGroupId = retired.Id });
+        await db.SaveChangesAsync();
+        var dispatcher = new RecordingDispatcher();
+        var patrol = new PatrolService(db, dispatcher);
+        await DueRunAsync(db, site, route);
+
+        await patrol.ScanAsync(site.TenantId, Scan(points[1], DateTime.UtcNow, near: true) with
+        {
+            Answers = [new ScanAnswer("Padlock intact?", false)],
+        }, Guard(site));
+
+        var sent = Assert.Single(dispatcher.Requests);
+        Assert.Contains(byRole.Id, sent.UserIds);
+        Assert.Contains(byGroup.Id, sent.UserIds);
+        Assert.DoesNotContain(inactiveGroup.Id, sent.UserIds);
+        Assert.DoesNotContain(officer.Id, sent.UserIds);
+    }
+
     // ------------------------------------------------------------------ closing
 
     [Fact]
@@ -288,7 +322,7 @@ public sealed class PatrolTests
             var patrol = new PatrolService(db);
             var setup = WithUser(new PatrolSetupController(db, context, FactoryTestSupport.Scope(db, context), patrol, FactoryTestSupport.Audit(db), new AssetLabelPdfRenderer()));
             var checkpoints = Ok(await setup.Seed(new SeedCheckpointsRequest(factory.Id), default));
-            Assert.Equal(12, checkpoints.Count);
+            Assert.Equal(14, checkpoints.Count);
             var gate = checkpoints[0];
             Ok(await setup.SetPosition(gate.Id, new CheckpointPositionRequest(-0.3672, 35.2831, 8), default));
             Ok(await setup.SetNfc(checkpoints[1].Id, new CheckpointNfcRequest("04:A2:2B:9C:11:80"), default));
@@ -297,7 +331,7 @@ public sealed class PatrolTests
             Assert.StartsWith("%PDF", System.Text.Encoding.ASCII.GetString(labels.FileContents, 0, 4));
 
             var route = Assert.Single(Ok(await setup.Routes(null, default)));
-            Assert.Equal(("Night round", 12), (route.Name, route.Checkpoints.Count));
+            Assert.Equal(("Night round", 14), (route.Name, route.Checkpoints.Count));
             Assert.Contains("every 2 h 18:00–06:00", Assert.Single(route.Schedules).Description);
             var shortRoute = Ok(await setup.CreateRoute(new SaveRouteRequest(factory.Id, "Gate and stores", [new RouteStopRequest(gate.Id), new RouteStopRequest(checkpoints[1].Id, false)], MaxDurationMinutes: 30), default));
             Ok(await setup.AddSchedule(shortRoute.Id, new SaveScheduleRequest(FixedTimes: "22:00, 02:00"), default));
@@ -309,7 +343,7 @@ public sealed class PatrolTests
             Assert.Equal((ScanValidations.Valid, own.Id, PatrolRunStatuses.Completed), (scan.Validation, scan.RunId, scan.RunStatus));
 
             var bundle = Ok(await guard.Guard(null, default));
-            Assert.Equal(12, bundle.Checkpoints.Count);
+            Assert.Equal(14, bundle.Checkpoints.Count);
             Assert.Equal(2, bundle.Routes.Count);
             Assert.Contains("Gate locked?", bundle.Checkpoints.Single(x => x.Id == gate.Id).Questions);
             var board = Ok(await guard.Board(null, null, default));

@@ -83,6 +83,12 @@ internal sealed class RolePermissionService(AppDbContext dbContext) : IRolePermi
             CanIssueMaterials = true,
             CanViewReports = true
         },
+        // Security staff work from the gate desk, the patrol app and the security board, which are
+        // gated by the visitors.* and security.* capabilities (CapabilityRoleDefaults), not by these
+        // maintenance columns. They only read work orders, to check a contractor's visit against its
+        // job at the gate; an admin can tick more in the role matrix.
+        AppRoles.SecurityOfficer => new UserPermissionsModel { CanViewWorkOrders = true },
+        AppRoles.SecuritySupervisor => new UserPermissionsModel { CanViewWorkOrders = true },
         AppRoles.FinanceUser => new UserPermissionsModel
         {
             CanViewWorkOrders = true,

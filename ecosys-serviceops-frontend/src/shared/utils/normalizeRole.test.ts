@@ -5,6 +5,8 @@ describe('normalizeRole', () => {
   it('maps the stores role the API sends', () => {
     expect(normalizeRole('MaterialsController')).toBe('materials_controller')
     expect(normalizeRole('materials controller')).toBe('materials_controller')
+    expect(normalizeRole('SecurityOfficer')).toBe('security_officer')
+    expect(normalizeRole('Security Supervisor')).toBe('security_supervisor')
   })
 
   it('keeps the other tenant roles', () => {

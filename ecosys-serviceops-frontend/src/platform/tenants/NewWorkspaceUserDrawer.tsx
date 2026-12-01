@@ -14,6 +14,8 @@ const workspaceRoles = [
   { value: 'Dispatcher', label: 'Dispatcher' },
   { value: 'Technician', label: 'Technician' },
   { value: 'MaterialsController', label: 'Materials Controller' },
+  { value: 'SecurityOfficer', label: 'Security Officer' },
+  { value: 'SecuritySupervisor', label: 'Security Supervisor' },
   { value: 'finance', label: 'Finance' },
   { value: 'Viewer', label: 'Viewer' },
 ]

@@ -720,10 +720,12 @@ public sealed class ImportController(
         {
             "technician" => AppRoles.Technician,
             "materialscontroller" or "materials controller" or "material controller" or "storekeeper" or "store keeper" => AppRoles.MaterialsController,
+            "securityofficer" or "security officer" or "security guard" or "guard" or "gate officer" => AppRoles.SecurityOfficer,
+            "securitysupervisor" or "security supervisor" or "security manager" or "chief security officer" => AppRoles.SecuritySupervisor,
             null or "" or "user" or "supervisor" or "normaluser" or "normal user" or "requester" => AppRoles.User,
             "tenantadmin" or "tenant admin" or "admin" => AppRoles.Admin,
             "platformowner" or "platform owner" or "superadmin" or "super admin" => throw new ForbiddenException("Only platform owners can create PlatformOwner accounts."),
-            _ => throw new BusinessRuleException("Role must be TenantAdmin, Supervisor, Technician, Materials Controller, NormalUser, or User.")
+            _ => throw new BusinessRuleException("Role must be TenantAdmin, Supervisor, Technician, Materials Controller, Security Officer, Security Supervisor, NormalUser, or User.")
         };
     }
 

@@ -55,7 +55,7 @@ export function useVisibleNavGroups(): { group: NavGroup; items: NavItem[] }[] {
   const { user } = useAuth()
   const { canAccessPath } = useEntitlements()
   const visible = tenantNavItems.filter(
-    (item) => item.roles.includes(user?.role ?? 'viewer') && canAccessPath(item.to) && hasPermission(user, item.permission ?? 'dashboard.view'),
+    (item) => item.roles.includes(user?.role ?? 'viewer') && canAccessPath(item.to) && (!item.permission || hasPermission(user, item.permission)),
   )
   return navGroups
     .map((group) => ({ group, items: visible.filter((item) => item.group === group) }))

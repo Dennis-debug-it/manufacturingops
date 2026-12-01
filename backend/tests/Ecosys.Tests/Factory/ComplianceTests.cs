@@ -43,9 +43,12 @@ public sealed class ComplianceTests
         var site = await FactoryWorkOrderTests.SeedAsync(db);
         var boiler = await AddAssetAsync(db, site, "BLR-01", "Firewood boiler", "TEA-BLR");
         var compliance = Controller(db, site.Admin, new RecordingDispatcher(), new MemoryStorage());
+        // Last examined so the next one falls about 20 days out: inside the 30-day "due soon" window
+        // whatever the month. (Eleven months back put it 28 to 31 days out, so it failed in some months.)
+        var lastDone = Today.AddDays(20).AddMonths(-12);
         var item = Ok(await compliance.Create(new SaveComplianceItemRequest("Boiler examination – BLR-01", ComplianceKinds.StatutoryInspection, "OSHA 2007 s.67", 12, null, boiler,
-            Today.AddMonths(-11), null, null, "DOSH approved person: J. Kamau", 30, null, null), CancellationToken.None)).Item;
-        Assert.Equal(Today.AddMonths(1), item.DueDate);
+            lastDone, null, null, "DOSH approved person: J. Kamau", 30, null, null), CancellationToken.None)).Item;
+        Assert.Equal(lastDone.AddMonths(12), item.DueDate);
         Assert.Equal(ComplianceStatuses.DueSoon, item.Status);
 
         var passed = Ok(await compliance.Record(item.Id, new ComplianceRecordForm

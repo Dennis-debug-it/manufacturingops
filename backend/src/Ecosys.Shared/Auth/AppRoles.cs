@@ -27,6 +27,17 @@ public static class AppRoles
     /// purchase orders, and moves stock between stores. Shown as "Materials Controller".
     /// </summary>
     public const string MaterialsController = "MaterialsController";
+    /// <summary>
+    /// Security Patrol and Visitor Management: works the gate desk, walks patrols, reports incidents
+    /// and hands over the shift. Shown as "Security Officer". Takes a field seat.
+    /// </summary>
+    public const string SecurityOfficer = "SecurityOfficer";
+    /// <summary>
+    /// Runs site security: sets up checkpoints, routes, schedules and access zones, watches the patrol
+    /// board, approves and overrides visits, manages incidents and reads the security reports.
+    /// Shown as "Security Supervisor".
+    /// </summary>
+    public const string SecuritySupervisor = "SecuritySupervisor";
     /// <summary>Tenant finance user. Lower-case for historical reasons; see <see cref="Finance"/>.</summary>
     public const string FinanceUser = "finance";
     public const string Viewer = "Viewer";
@@ -71,6 +82,8 @@ public static class AppRoles
         Dispatcher,
         Technician,
         MaterialsController,
+        SecurityOfficer,
+        SecuritySupervisor,
         FinanceUser,
         Viewer,
         User
@@ -87,6 +100,8 @@ public static class AppRoles
         Dispatcher,
         Technician,
         MaterialsController,
+        SecurityOfficer,
+        SecuritySupervisor,
         FinanceUser,
         Viewer
     ];

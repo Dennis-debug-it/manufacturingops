@@ -112,6 +112,39 @@ public sealed class RoleLoginTests
     }
 
     [Fact]
+    public async Task SecurityOfficer_WorksTheGateAndWalksPatrols_ButDoesNotRunSecurity()
+    {
+        await using var dbContext = CreateDbContext();
+        var fixture = await SeedAsync(dbContext, AppRoles.SecurityOfficer);
+
+        var login = await LoginAsync(dbContext, fixture);
+        var me = await GetCurrentUserAsync(dbContext, fixture);
+
+        Assert.Equal([PermissionNames.SecurityPatrol, PermissionNames.VisitorsGate], login.User.Capabilities!.Where(x => x.StartsWith("security.") || x.StartsWith("visitors.")).Order());
+        Assert.Equal(login.User.Capabilities, me.User.Capabilities);
+        // Not a technician: no work to complete, so the office shell rather than the technician app.
+        Assert.False(login.User.Permissions.CanCompleteWorkOrders);
+        Assert.False(login.User.Permissions.CanCreateWorkOrders);
+        Assert.False(login.User.Permissions.CanViewMaterials);
+        Assert.False(login.User.Permissions.CanViewFinance);
+    }
+
+    [Fact]
+    public async Task SecuritySupervisor_RunsVisitorsAndSecurityPatrol()
+    {
+        await using var dbContext = CreateDbContext();
+        var fixture = await SeedAsync(dbContext, AppRoles.SecuritySupervisor);
+
+        var login = await LoginAsync(dbContext, fixture);
+
+        Assert.Equal(
+            [PermissionNames.SecurityManage, PermissionNames.SecurityPatrol, PermissionNames.VisitorsGate, PermissionNames.VisitorsManage],
+            login.User.Capabilities!.Where(x => x.StartsWith("security.") || x.StartsWith("visitors.")).Order());
+        Assert.False(login.User.Permissions.CanCompleteWorkOrders);
+        Assert.False(login.User.Permissions.CanManageSettings);
+    }
+
+    [Fact]
     public async Task Login_Succeeds_ForLegacyUserRole()
     {
         // "User" predates the role matrix and normalises to Viewer. It has no matrix row of its own,

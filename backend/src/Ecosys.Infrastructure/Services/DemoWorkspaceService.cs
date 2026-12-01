@@ -101,6 +101,8 @@ internal sealed partial class DemoWorkspaceService(
         new("planner", "Grace Wanjiru", AppRoles.Dispatcher, "Maintenance Planner", "Raising, planning and assigning jobs; the weekly window."),
         new("technician", "Kevin Langat", AppRoles.Technician, "Electrical Technician", "The technician app: today's jobs, running checks and scanning."),
         new("stores", "Joseph Mutai", AppRoles.MaterialsController, "Storekeeper", "Stores and spares: stock, reorders and issuing parts to jobs."),
+        new("guard", "Daniel Kirui", AppRoles.SecurityOfficer, "Security Officer", "The gate desk and the patrol app: visitors in and out, checkpoint scans, incidents and the panic button."),
+        new("security", "Mercy Chepkoech", AppRoles.SecuritySupervisor, "Security Supervisor", "Site security: checkpoints, routes and schedules, the patrol board, visitor approvals and incidents."),
     ];
 
     public async Task<DemoWorkspaceStatus> GetStatusAsync(CancellationToken cancellationToken = default)
@@ -287,6 +289,8 @@ internal sealed partial class DemoWorkspaceService(
         license.OfficeSeats = TenantLicense.DefaultOfficeSeats;
         license.FieldSeats = TenantLicense.DefaultFieldSeats;
         license.MaxBranchesOverride = 3;
+        // Every Factory Operations add-on, so the demo shows Visitors, Patrol, Security and Wood fuel.
+        license.OperationsAddOns = ServiceOpsPlans.NormalizeOperationsAddOns(ServiceOpsPlans.OperationsAddOnModules);
         TenantLifecycleState.Sync(tenant, license, now);
     }
 

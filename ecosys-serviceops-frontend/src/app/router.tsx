@@ -139,7 +139,7 @@ import { MyApprovalsPage } from '../features/approvals/MyApprovalsPage'
 import { WhatsAppInboxPage } from '../features/whatsapp/WhatsAppInboxPage'
 import { PlatformApp } from '../platform/PlatformApp'
 
-const tenantRoles: AppRole[] = ['admin', 'manager', 'dispatcher', 'technician', 'materials_controller', 'finance', 'viewer']
+const tenantRoles: AppRole[] = ['admin', 'manager', 'dispatcher', 'technician', 'materials_controller', 'security_officer', 'security_supervisor', 'finance', 'viewer']
 const platformRoles: AppRole[] = [...PLATFORM_ROLES]
 
 const MaintenanceCalendarPage = MaintenanceCalendarPageReal

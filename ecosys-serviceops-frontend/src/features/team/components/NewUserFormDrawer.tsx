@@ -18,6 +18,8 @@ export const ROLE_OPTIONS: Array<{ value: TenantUserRole; label: string }> = [
   { value: 'Technician', label: 'Technician' },
   { value: 'Dispatcher', label: 'Dispatcher' },
   { value: 'MaterialsController', label: 'Materials Controller' },
+  { value: 'SecurityOfficer', label: 'Security Officer' },
+  { value: 'SecuritySupervisor', label: 'Security Supervisor' },
   { value: 'Manager', label: 'Manager' },
   { value: 'finance', label: 'Finance' },
   { value: 'Admin', label: 'Admin (full access)' },

@@ -47,7 +47,7 @@ public sealed class PlatformDemoWorkspaceController(
             DemoWorkspace.TenantId, userId, tenantContext.GetRequiredUserId(), tenantContext.Email ?? "Platform admin", "Demo workspace", cancellationToken);
         return Ok(new TenantImpersonationResponse(
             result.Token,
-            new LoginUserDto(result.UserId, result.FullName, result.Email, result.Role, result.JobTitle, null, false, PlatformTenantsController.MapPermissions(result.Permissions)),
+            new LoginUserDto(result.UserId, result.FullName, result.Email, result.Role, result.JobTitle, null, false, PlatformTenantsController.MapPermissions(result.Permissions), Capabilities: result.Permissions.Capabilities),
             new LoginTenantDto(
                 result.TenantId,
                 result.CompanyName,

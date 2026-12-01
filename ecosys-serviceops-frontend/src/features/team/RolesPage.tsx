@@ -16,6 +16,15 @@ import {
   type RolePermissionRow,
 } from './rolePermissionsApi'
 
+/**
+ * The security roles' real access is the gate desk and patrol capabilities, which are not columns
+ * of this matrix; say what they get so the near-empty grid doesn't read as "nothing".
+ */
+const securityRoleNote: Record<string, string> = {
+  securityofficer: "Security Officers also get the gate desk (Visitors) and the patrol app (Patrol). Adjust it on a person's profile (Access Control) or with a permission group.",
+  securitysupervisor: "Security Supervisors also run Visitor Management and Security Patrol: the gate desk, visit approvals and overrides, checkpoints, routes, schedules, the patrol board and incidents. Adjust it on a person's profile (Access Control) or with a permission group.",
+}
+
 export function RolesPage() {
   const { data, isLoading, isError } = useRolePermissions()
   const save = useSaveRolePermissions()
@@ -74,6 +83,10 @@ export function RolesPage() {
           </button>
         ))}
       </div>
+
+      {securityRoleNote[selectedRole.toLowerCase()] ? (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">{securityRoleNote[selectedRole.toLowerCase()]}</div>
+      ) : null}
 
       {isAdmin ? (
         <>

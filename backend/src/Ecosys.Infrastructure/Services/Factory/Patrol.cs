@@ -565,7 +565,10 @@ internal sealed class PatrolService(
 
     private async Task<IReadOnlyList<Guid>> SupervisorsAsync(Guid tenantId, CancellationToken cancellationToken) =>
         await dbContext.Users.IgnoreQueryFilters().AsNoTracking()
-            .Where(x => x.TenantId == tenantId && x.IsActive && (x.Role == AppRoles.Admin || x.Role == AppRoles.Manager
+            .Where(x => x.TenantId == tenantId && x.IsActive && (x.Role == AppRoles.Admin || x.Role == AppRoles.Manager || x.Role == AppRoles.SecuritySupervisor
+                || dbContext.UserPermissionGroups.IgnoreQueryFilters().Any(m => m.UserId == x.Id
+                    && dbContext.GroupCapabilities.IgnoreQueryFilters().Any(c => c.PermissionGroupId == m.PermissionGroupId && c.Capability == PermissionNames.SecurityManage)
+                    && dbContext.PermissionGroups.IgnoreQueryFilters().Any(g => g.Id == m.PermissionGroupId && g.IsActive))
                 || dbContext.UserPermissionOverrides.IgnoreQueryFilters().Any(o => o.UserId == x.Id && o.Capability == PermissionNames.SecurityManage && o.IsAllowed)))
             .Select(x => x.Id)
             .ToListAsync(cancellationToken);

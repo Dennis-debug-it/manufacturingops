@@ -30,6 +30,11 @@ export function normalizeRole(rawRole: string): AppRole {
     // Stores and logistics (stored as "MaterialsController").
     case 'materialscontroller':
       return 'materials_controller'
+    // Security Patrol and Visitor Management (stored as "SecurityOfficer" / "SecuritySupervisor").
+    case 'securityofficer':
+      return 'security_officer'
+    case 'securitysupervisor':
+      return 'security_supervisor'
     // Tenant finance clerk. Ecosys finance staff are a different role entirely and are handled
     // with the other platform roles below — mapping them here showed platform staff a tenant shell.
     case 'finance':

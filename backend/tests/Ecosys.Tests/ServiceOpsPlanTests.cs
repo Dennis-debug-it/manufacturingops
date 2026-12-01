@@ -43,6 +43,8 @@ public sealed class ServiceOpsPlanTests
     [InlineData("Dispatcher", SeatTypes.Office)]
     [InlineData("finance", SeatTypes.Office)]
     [InlineData("MaterialsController", SeatTypes.Office)]
+    [InlineData("SecurityOfficer", SeatTypes.Field)]
+    [InlineData("SecuritySupervisor", SeatTypes.Office)]
     public void RolesTakeTheRightSeat(string role, string seat) => Assert.Equal(seat, SeatTypes.For(role));
 
     [Theory]

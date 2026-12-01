@@ -70,14 +70,20 @@ internal static class CapabilityRoleDefaults
     public static IReadOnlyList<string> For(string? role) => [.. ActivityDefaults(role), .. VisitorDefaults(role), .. WoodFuelDefaults(role)];
 
     /// <summary>
-    /// Managers run Visitor Management by default. Gate officers and security staff are given
-    /// <see cref="PermissionNames.VisitorsGate"/> through a permission group or a per-user grant.
-    /// Every staff member can host a visit without either capability.
+    /// Managers and Security Supervisors run Visitor Management and Security Patrol by default.
+    /// Security Officers work the gate desk and walk patrols. Anyone else (an outsourced guard kept on
+    /// another role, a receptionist) is given these through a permission group or a per-user grant.
+    /// Every staff member can host a visit without any of them.
     /// </summary>
-    private static IReadOnlyList<string> VisitorDefaults(string? role) =>
-        string.Equals(role, AppRoles.Manager, StringComparison.OrdinalIgnoreCase)
-            ? [PermissionNames.VisitorsGate, PermissionNames.VisitorsManage, PermissionNames.SecurityPatrol, PermissionNames.SecurityManage]
-            : [];
+    private static IReadOnlyList<string> VisitorDefaults(string? role)
+    {
+        if (string.Equals(role, AppRoles.Manager, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(role, AppRoles.SecuritySupervisor, StringComparison.OrdinalIgnoreCase))
+            return [PermissionNames.VisitorsGate, PermissionNames.VisitorsManage, PermissionNames.SecurityPatrol, PermissionNames.SecurityManage];
+        if (string.Equals(role, AppRoles.SecurityOfficer, StringComparison.OrdinalIgnoreCase))
+            return [PermissionNames.VisitorsGate, PermissionNames.SecurityPatrol];
+        return [];
+    }
 
     /// <summary>Managers run wood fuel by default; clerks and boiler attendants are given receive or issue through a group or a grant.</summary>
     private static IReadOnlyList<string> WoodFuelDefaults(string? role) =>

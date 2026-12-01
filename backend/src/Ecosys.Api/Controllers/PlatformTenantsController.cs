@@ -481,7 +481,7 @@ public sealed class PlatformTenantsController(
 
         return Ok(new TenantImpersonationResponse(
             result.Token,
-            new LoginUserDto(result.UserId, result.FullName, result.Email, result.Role, result.JobTitle, null, false, MapPermissions(result.Permissions)),
+            new LoginUserDto(result.UserId, result.FullName, result.Email, result.Role, result.JobTitle, null, false, MapPermissions(result.Permissions), Capabilities: result.Permissions.Capabilities),
             new LoginTenantDto(
                 result.TenantId,
                 result.CompanyName,
