@@ -78,6 +78,9 @@ internal sealed partial class DemoWorkspaceService(
     IRunningCheckService runningCheckService,
     ISparesService sparesService,
     IFleetService fleetService,
+    IVisitorService visitorService,
+    IVisitorCardService visitorCardService,
+    IPatrolService patrolService,
     ILogger<DemoWorkspaceService> logger) : IDemoWorkspaceService
 {
     private static readonly Guid TenantId = DemoWorkspace.TenantId;
@@ -104,6 +107,13 @@ internal sealed partial class DemoWorkspaceService(
         new("guard", "Daniel Kirui", AppRoles.SecurityOfficer, "Security Officer", "The gate desk and the patrol app: visitors in and out, checkpoint scans, incidents and the panic button."),
         new("security", "Mercy Chepkoech", AppRoles.SecuritySupervisor, "Security Supervisor", "Site security: checkpoints, routes and schedules, the patrol board, visitor approvals and incidents."),
     ];
+
+    /// <summary>What each security login is granted on top of its role (gate and patrol rights are per-user grants).</summary>
+    internal static readonly Dictionary<string, string[]> LoginGrants = new(StringComparer.Ordinal)
+    {
+        ["security"] = [PermissionNames.VisitorsGate, PermissionNames.VisitorsManage, PermissionNames.SecurityPatrol, PermissionNames.SecurityManage],
+        ["guard"] = [PermissionNames.SecurityPatrol],
+    };
 
     public async Task<DemoWorkspaceStatus> GetStatusAsync(CancellationToken cancellationToken = default)
     {
